@@ -2,8 +2,6 @@ name: Backup Repository
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ main, master ]
 
 jobs:
   backup:
