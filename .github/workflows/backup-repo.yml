@@ -1,0 +1,39 @@
+name: Backup Repository
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout kode repositori
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Dapatkan stempel waktu format YYMMDD-HHmm
+      - name: Get timestamp
+        id: timestamp
+        run: echo "TS=$(date +'%y%m%d-%H%M')" >> $GITHUB_ENV
+
+      # 3. Buat direktori backup dan salin semua file
+      - name: Create backup directory and copy files
+        run: |
+          mkdir -p backup
+          shopt -s dotglob
+          for item in *; do
+            if [ "$item" != "backup" ]; then
+              cp -r "$item" backup/
+            fi
+          done
+
+      # 4. Unggah folder backup sebagai artifact (otomatis di-zip oleh GitHub)
+      - name: Upload backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: backupsitus-${{ env.TS }}
+          path: backup/
+          retention-days: 30
